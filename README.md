@@ -66,6 +66,12 @@ Put a reverse proxy / TLS in front. Example host nginx vhost (behind Cloudflare)
 is in `deploy/pinyin.revesis.org.conf` - copy it to `/etc/nginx/conf.d/pinyin.conf`,
 then `sudo nginx -t && sudo systemctl reload nginx`. Health check: `GET /healthz`.
 
+Redeploy after pushing to `main` with one command (pulls, rebuilds, restarts, health-checks):
+
+```bash
+./scripts/deploy.sh    # override PINYIN_HOST / PINYIN_PORT / PINYIN_NAME / PINYIN_DIR if needed
+```
+
 ## Compatibility notes
 
 The build output is statically verified: no leftover ES6 syntax, no `var(--x)`, core-js polyfills injected.
