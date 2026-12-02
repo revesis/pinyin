@@ -4,6 +4,7 @@
   "private": true,
   "description": "Web pinyin typing pad: type Chinese on devices without a Chinese IME, fully client-side. webpack transpile + polyfills for old-browser support.",
   "scripts": {
+    "dev": "node dev.js",
     "build": "webpack",
     "dict": "python3 build.py"
   },

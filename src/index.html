@@ -1,50 +1,144 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>Pinyin Typing Pad - Type Chinese without an IME</title>
+<title>拼音</title>
 </head>
 <body>
 <div class="toast" id="toast"></div>
-<div class="wrap">
-  <h1>Pinyin Typing Pad</h1>
-  <div class="sub">
-    When a device has no Chinese input method, type pinyin here to compose Chinese, then copy and paste it into username / password fields.
-    <br><span class="lock">[Private] Runs entirely on your device - nothing you type is sent to any server.</span>
-  </div>
-
-  <div class="card">
-    <label>Composed text (press Copy, then paste)</label>
-    <textarea class="outbox" id="out" placeholder="Selected characters appear here..." spellcheck="false"></textarea>
-    <div class="row">
-      <button class="ok" id="copy">Copy</button>
-      <button id="space">Space</button>
-      <button id="back">Delete</button>
-      <button class="ghost" id="clear">Clear</button>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-title">拼音</span>
+      <span class="badge-lock" title="仅本地运行，不上传数据" aria-label="仅本地运行">
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true">
+          <path d="M5 6V4.5a3 3 0 0 1 6 0V6h1a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 12 14H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 6h1zm1.5 0h3V4.5a1.5 1.5 0 0 0-3 0V6z"/>
+        </svg>
+      </span>
     </div>
-  </div>
-
-  <div class="card" style="font-size:12.5px; color:#9aa3b2; line-height:1.7;">
-    <span class="pill">Type pinyin -&gt; candidates below</span>
-    <span class="pill">Press 1-9 to select</span>
-    <span class="pill">Space picks the first</span>
-    <span class="pill">Type v for the u-umlaut</span>
-    <span class="pill">Chain syllables, e.g. nihao</span>
-  </div>
-</div>
-
-<div class="ime">
-  <div class="imewrap">
-    <div class="pyline">
-      <div class="pybuf" id="pybuf"><span class="ph">Type pinyin here...</span></div>
-      <button id="pyclr" class="ghost" style="padding:7px 10px;">Clear pinyin</button>
+    <div class="topbar-actions">
+      <button type="button" id="kbToggle" class="icon-btn desktop-only" title="收起/展开键盘" aria-label="收起/展开键盘">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="5" width="20" height="14" rx="2.5"></rect>
+          <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12.5h.01M10 12.5h.01M14 12.5h.01M18 12.5h.01M7 16h10"></path>
+        </svg>
+      </button>
+      <button type="button" id="helpBtn" class="icon-btn" title="说明" aria-label="说明">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5"></circle>
+          <path d="M9.5 9.3a2.6 2.6 0 0 1 5 .8c0 1.7-2.5 2.1-2.5 3.6"></path>
+          <circle cx="12" cy="17.2" r=".7" fill="currentColor" stroke="none"></circle>
+        </svg>
+      </button>
     </div>
-    <div class="cands" id="cands"></div>
-    <div class="hint">Tapping the text box above also opens the on-screen keyboard; on a computer just press letter keys to type pinyin.</div>
-    <input id="hidden" style="position:absolute;opacity:0;height:0;width:0;border:0;padding:0;"
-      autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="latin">
+  </header>
+
+  <div class="help-popover" id="helpPop" role="note">
+    <div class="help-text">输入拼音选字 · 空格选首项 · 1-9 快捷选字 · v 代替 ü · 支持连拼如 nihao · 纯本地离线运行</div>
   </div>
+
+  <main class="stage">
+    <div class="editor-card">
+      <textarea class="outbox" id="out" placeholder="在此拼写汉字…" spellcheck="false" inputmode="none"></textarea>
+      <div class="editor-bar">
+        <span class="char-count" id="charCount"></span>
+        <div class="editor-actions">
+          <button type="button" id="clear" class="act-btn ghost" title="清空" aria-label="清空">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 7h16M9.5 4h5M9 11v6M15 11v6M6 7l1 12.5A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.5L18 7"></path>
+            </svg>
+          </button>
+          <button type="button" id="copy" class="act-btn primary" title="复制" aria-label="复制">
+            <svg class="ico-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <svg class="ico-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12.5l4.5 4.5L19 7.5"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="ime-dock" id="imeDock">
+    <div class="ime-strip">
+      <div class="py-row" id="pyRow">
+        <div class="pybuf" id="pybuf"><span class="ph">拼音…</span></div>
+        <button type="button" id="pyclr" class="py-clr" title="清除拼音" aria-label="清除拼音">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="cand-row">
+        <div class="cands" id="cands"></div>
+        <button type="button" id="candToggle" class="cand-more" title="展开/收起候选" aria-label="展开/收起候选">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3.5 6l4.5 4.5L12.5 6"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="kb-body" id="kbBody">
+      <div class="cand-grid" id="candGrid"></div>
+      <div class="kb" id="kb">
+        <div class="kb-row kb-r1">
+          <button type="button" class="key" data-key="q">q</button>
+          <button type="button" class="key" data-key="w">w</button>
+          <button type="button" class="key" data-key="e">e</button>
+          <button type="button" class="key" data-key="r">r</button>
+          <button type="button" class="key" data-key="t">t</button>
+          <button type="button" class="key" data-key="y">y</button>
+          <button type="button" class="key" data-key="u">u</button>
+          <button type="button" class="key" data-key="i">i</button>
+          <button type="button" class="key" data-key="o">o</button>
+          <button type="button" class="key" data-key="p">p</button>
+        </div>
+        <div class="kb-row kb-r2">
+          <button type="button" class="key" data-key="a">a</button>
+          <button type="button" class="key" data-key="s">s</button>
+          <button type="button" class="key" data-key="d">d</button>
+          <button type="button" class="key" data-key="f">f</button>
+          <button type="button" class="key" data-key="g">g</button>
+          <button type="button" class="key" data-key="h">h</button>
+          <button type="button" class="key" data-key="j">j</button>
+          <button type="button" class="key" data-key="k">k</button>
+          <button type="button" class="key" data-key="l">l</button>
+        </div>
+        <div class="kb-row kb-r3">
+          <button type="button" class="key key-fn" data-act="pyclr" title="清除拼音" aria-label="清除拼音">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+              <path d="M5.5 5.5l9 9M14.5 5.5l-9 9"></path>
+            </svg>
+          </button>
+          <button type="button" class="key" data-key="z">z</button>
+          <button type="button" class="key" data-key="x">x</button>
+          <button type="button" class="key" data-key="c">c</button>
+          <button type="button" class="key" data-key="v">v</button>
+          <button type="button" class="key" data-key="b">b</button>
+          <button type="button" class="key" data-key="n">n</button>
+          <button type="button" class="key" data-key="m">m</button>
+          <button type="button" class="key key-fn" data-act="back" title="退格" aria-label="退格">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 5h11a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 20 19H9l-6-7 6-7z"></path>
+              <path d="M12.5 9.5l5 5M17.5 9.5l-5 5"></path>
+            </svg>
+          </button>
+        </div>
+        <div class="kb-row kb-r4">
+          <button type="button" class="key key-space" data-act="space" title="空格 / 选首字" aria-label="空格">
+            <svg viewBox="0 0 28 14" width="26" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 5v4h22V5"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
 </div>
 </body>
 </html>

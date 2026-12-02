@@ -1,16 +1,28 @@
 import './styles.css';
 import DICT from './dict.json';
 
-var SYLS = Object.keys(DICT);
 var MAXLEN = 6; // longest pinyin syllable length (e.g. zhuang)
 var buf = '';   // raw pinyin buffer (lowercase a-z and v)
+var isExpanded = false;
+var copyTimer = null;
+var toastTimer = null;
 
 var out = document.getElementById('out');
+var charCountEl = document.getElementById('charCount');
+var imeDock = document.getElementById('imeDock');
 var pybufEl = document.getElementById('pybuf');
 var candsEl = document.getElementById('cands');
-var hidden = document.getElementById('hidden');
+var candGridEl = document.getElementById('candGrid');
+var candToggleBtn = document.getElementById('candToggle');
+var kbEl = document.getElementById('kb');
+var kbToggleBtn = document.getElementById('kbToggle');
+var helpBtn = document.getElementById('helpBtn');
+var helpPop = document.getElementById('helpPop');
+var copyBtn = document.getElementById('copy');
+var clearBtn = document.getElementById('clear');
+var pyClrBtn = document.getElementById('pyclr');
 
-function longestSyl(s) { // longest valid syllable prefix of s
+function longestSyl(s) {
   for (var L = Math.min(MAXLEN, s.length); L >= 1; L--) {
     var p = s.slice(0, L);
     if (DICT[p]) return p;
@@ -18,8 +30,9 @@ function longestSyl(s) { // longest valid syllable prefix of s
   return '';
 }
 
-function segment(s) { // greedy split into { segs:[...], rest }
-  var segs = [], i = 0;
+function segment(s) {
+  var segs = [];
+  var i = 0;
   while (i < s.length) {
     var p = longestSyl(s.slice(i));
     if (!p) return { segs: segs, rest: s.slice(i) };
@@ -29,38 +42,106 @@ function segment(s) { // greedy split into { segs:[...], rest }
   return { segs: segs, rest: '' };
 }
 
+function updateCharCount() {
+  var len = out.value.length;
+  charCountEl.textContent = len ? String(len) : '';
+}
+
+function setExpanded(next) {
+  isExpanded = !!next;
+  if (isExpanded) {
+    imeDock.classList.add('expanded');
+    imeDock.classList.remove('kb-collapsed');
+    kbToggleBtn.classList.remove('active');
+  } else {
+    imeDock.classList.remove('expanded');
+  }
+}
+
+function makeCandNode(ch, n) {
+  var d = document.createElement('div');
+  d.className = 'cand' + (n === 0 ? ' cand-first' : '');
+  d.innerHTML = (n < 9 ? '<span class="n">' + (n + 1) + '</span>' : '') + '<span>' + ch + '</span>';
+  d.onclick = function () { pick(n); };
+  return d;
+}
+
 function render() {
   var r = segment(buf);
-  var segs = r.segs, rest = r.rest;
+  var segs = r.segs;
+  var rest = r.rest;
   var key = segs.length ? segs[0] : longestSyl(rest);
   var cands = key ? DICT[key] : '';
 
   if (!buf) {
-    pybufEl.innerHTML = '<span class="ph">Type pinyin here...</span>';
+    imeDock.classList.remove('has-buf');
+    pybufEl.innerHTML = '<span class="ph">拼音…</span>';
   } else {
+    imeDock.classList.add('has-buf');
     var html = '';
     for (var idx = 0; idx < segs.length; idx++) {
       var sg = segs[idx];
       html += '<span class="' + (idx === 0 ? 'cur' : 'seg') + '">' + sg + '</span>' +
               ((idx < segs.length - 1 || rest) ? "'" : '');
     }
-    if (rest) html += '<span class="' + (segs.length ? 'seg' : 'cur') + '">' + rest + '</span>';
+    if (rest) {
+      html += '<span class="' + (segs.length ? 'seg' : 'cur') + '">' + rest + '</span>';
+    }
     pybufEl.innerHTML = html;
   }
 
   candsEl.innerHTML = '';
+  candGridEl.innerHTML = '';
   var list = cands ? cands.split('').slice(0, 40) : [];
+
   for (var i = 0; i < list.length; i++) {
-    (function (ch, n) {
-      var d = document.createElement('div');
-      d.className = 'cand';
-      d.innerHTML = (n < 9 ? '<span class="n">' + (n + 1) + '</span>' : '') + '<span>' + ch + '</span>';
-      d.onclick = function () { pick(n); };
-      candsEl.appendChild(d);
-    })(list[i], i);
+    candsEl.appendChild(makeCandNode(list[i], i));
+    candGridEl.appendChild(makeCandNode(list[i], i));
   }
+
+  candsEl.scrollLeft = 0;
+  candGridEl.scrollTop = 0;
+
+  if (list.length > 0) {
+    candToggleBtn.classList.add('visible');
+  } else {
+    candToggleBtn.classList.remove('visible');
+    if (isExpanded) setExpanded(false);
+  }
+
   window._curKey = key;
   window._curList = list;
+  updateCharCount();
+}
+
+function insertOut(text) {
+  var s = out.selectionStart;
+  var e = out.selectionEnd;
+  if (s != null && document.activeElement === out) {
+    out.value = out.value.slice(0, s) + text + out.value.slice(e);
+    var p = s + text.length;
+    out.selectionStart = out.selectionEnd = p;
+  } else {
+    out.value += text;
+  }
+  updateCharCount();
+}
+
+function deleteOut() {
+  var s = out.selectionStart;
+  var e = out.selectionEnd;
+  if (s != null && document.activeElement === out) {
+    if (s !== e) {
+      out.value = out.value.slice(0, s) + out.value.slice(e);
+      out.selectionStart = out.selectionEnd = s;
+    } else if (s > 0) {
+      out.value = out.value.slice(0, s - 1) + out.value.slice(e);
+      out.selectionStart = out.selectionEnd = s - 1;
+    }
+  } else {
+    out.value = out.value.slice(0, -1);
+  }
+  updateCharCount();
 }
 
 function commitChar(ch) {
@@ -77,62 +158,194 @@ function pick(i) {
   commitChar(list[i]);
 }
 
-function insertOut(text) {
-  var s = out.selectionStart, e = out.selectionEnd;
-  if (s != null && document.activeElement === out) {
-    out.value = out.value.slice(0, s) + text + out.value.slice(e);
-    var p = s + text.length;
-    out.selectionStart = out.selectionEnd = p;
-  } else {
-    out.value += text;
+function handleKey(ch) {
+  if (/^[a-z]$/.test(ch)) {
+    buf += ch;
+    render();
   }
 }
 
-function handleKey(ch) {
-  if (/^[a-z]$/.test(ch)) { buf += ch; render(); }
+function doBackspace() {
+  if (buf) {
+    buf = buf.slice(0, -1);
+    render();
+    return;
+  }
+  deleteOut();
 }
+
+function doSpace() {
+  if (buf) {
+    pick(0);
+  } else {
+    insertOut(' ');
+  }
+}
+
+function clearPinyin() {
+  buf = '';
+  render();
+}
+
+function flashKey(selector) {
+  var el = kbEl.querySelector(selector);
+  if (!el) return;
+  el.classList.add('pressed');
+  setTimeout(function () {
+    el.classList.remove('pressed');
+  }, 110);
+}
+
+function preventFocusSteal(el) {
+  el.addEventListener('mousedown', function (e) {
+    e.preventDefault();
+  });
+}
+
+preventFocusSteal(kbEl);
+preventFocusSteal(candsEl);
+preventFocusSteal(candGridEl);
+preventFocusSteal(candToggleBtn);
+preventFocusSteal(pyClrBtn);
+
+kbEl.addEventListener('click', function (e) {
+  var target = e.target;
+  while (target && target !== kbEl) {
+    if (target.nodeType === 1 && target.classList.contains('key')) break;
+    target = target.parentNode;
+  }
+  if (!target || target === kbEl) return;
+
+  var ch = target.getAttribute('data-key');
+  if (ch) {
+    handleKey(ch);
+    return;
+  }
+  var act = target.getAttribute('data-act');
+  if (act === 'back') doBackspace();
+  else if (act === 'space') doSpace();
+  else if (act === 'pyclr') clearPinyin();
+});
 
 document.addEventListener('keydown', function (e) {
-  if (document.activeElement === out && buf === '') return;
   var k = e.key;
+  if (k === 'Escape') {
+    if (helpPop.classList.contains('open')) {
+      helpPop.classList.remove('open');
+      helpBtn.classList.remove('active');
+      return;
+    }
+    if (isExpanded) {
+      e.preventDefault();
+      setExpanded(false);
+      return;
+    }
+  }
+
+  if (document.activeElement === out && buf === '') return;
+
   if (/^[a-zA-Z]$/.test(k) && !e.ctrlKey && !e.metaKey && !e.altKey) {
-    e.preventDefault(); handleKey(k.toLowerCase()); return;
+    var low = k.toLowerCase();
+    e.preventDefault();
+    flashKey('[data-key="' + low + '"]');
+    handleKey(low);
+    return;
   }
+
   if (buf !== '') {
-    if (k === ' ') { e.preventDefault(); pick(0); return; }
-    if (/^[1-9]$/.test(k)) { e.preventDefault(); pick(parseInt(k, 10) - 1); return; }
-    if (k === 'Backspace') { e.preventDefault(); buf = buf.slice(0, -1); render(); return; }
-    if (k === 'Enter' || k === 'Escape') { e.preventDefault(); buf = ''; render(); return; }
-    if (k === "'") { e.preventDefault(); return; }
+    if (k === ' ') {
+      e.preventDefault();
+      flashKey('[data-act="space"]');
+      pick(0);
+      return;
+    }
+    if (/^[1-9]$/.test(k)) {
+      e.preventDefault();
+      pick(parseInt(k, 10) - 1);
+      return;
+    }
+    if (k === 'Backspace') {
+      e.preventDefault();
+      flashKey('[data-act="back"]');
+      buf = buf.slice(0, -1);
+      render();
+      return;
+    }
+    if (k === 'Enter' || k === 'Escape') {
+      e.preventDefault();
+      clearPinyin();
+      return;
+    }
+    if (k === "'") {
+      e.preventDefault();
+    }
   }
 });
 
-pybufEl.addEventListener('click', function () { hidden.focus(); });
-hidden.addEventListener('input', function (e) {
-  var v = e.target.value;
-  for (var i = 0; i < v.length; i++) {
-    var c = v.charAt(i);
-    if (/[a-z]/i.test(c)) handleKey(c.toLowerCase());
-  }
-  e.target.value = '';
-});
+out.addEventListener('input', updateCharCount);
 
-document.getElementById('pyclr').onclick = function () { buf = ''; render(); };
-document.getElementById('space').onclick = function () { if (buf) pick(0); else insertOut(' '); };
-document.getElementById('back').onclick = function () {
-  if (buf) { buf = buf.slice(0, -1); render(); return; }
-  out.value = out.value.slice(0, -1);
+pyClrBtn.onclick = clearPinyin;
+
+candToggleBtn.onclick = function () {
+  setExpanded(!isExpanded);
 };
-document.getElementById('clear').onclick = function () { out.value = ''; buf = ''; render(); };
-document.getElementById('copy').onclick = function () {
-  out.focus(); out.select();
-  var done = function () { toast('Copied'); };
+
+kbToggleBtn.onclick = function () {
+  if (isExpanded) {
+    setExpanded(false);
+  }
+  var collapsed = imeDock.classList.toggle('kb-collapsed');
+  if (collapsed) kbToggleBtn.classList.add('active');
+  else kbToggleBtn.classList.remove('active');
+};
+
+helpBtn.onclick = function (e) {
+  e.stopPropagation();
+  var open = helpPop.classList.toggle('open');
+  if (open) helpBtn.classList.add('active');
+  else helpBtn.classList.remove('active');
+};
+
+document.addEventListener('click', function (e) {
+  if (!helpPop.classList.contains('open')) return;
+  if (helpPop.contains(e.target) || helpBtn.contains(e.target)) return;
+  helpPop.classList.remove('open');
+  helpBtn.classList.remove('active');
+});
+
+clearBtn.onclick = function () {
+  out.value = '';
+  buf = '';
+  render();
+};
+
+copyBtn.onclick = function () {
+  out.focus();
+  out.select();
+  var done = function () {
+    toast('已复制');
+    copyBtn.classList.add('copied');
+    if (copyTimer) clearTimeout(copyTimer);
+    copyTimer = setTimeout(function () {
+      copyBtn.classList.remove('copied');
+    }, 1300);
+  };
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(out.value).then(done, function () {
-      try { document.execCommand('copy'); done(); } catch (e) { toast('Please copy manually'); }
+      try {
+        document.execCommand('copy');
+        done();
+      } catch (err) {
+        toast('请手动复制');
+      }
     });
   } else {
-    try { document.execCommand('copy'); done(); } catch (e) { toast('Please copy manually'); }
+    try {
+      document.execCommand('copy');
+      done();
+    } catch (err) {
+      toast('请手动复制');
+    }
   }
 };
 
@@ -140,7 +353,10 @@ function toast(m) {
   var t = document.getElementById('toast');
   t.textContent = m;
   t.className = 'toast show';
-  setTimeout(function () { t.className = 'toast'; }, 1300);
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () {
+    t.className = 'toast';
+  }, 1300);
 }
 
 render();
