@@ -1,0 +1,26 @@
+{
+  "name": "pinyin-typing-pad",
+  "version": "1.0.0",
+  "private": true,
+  "description": "网页版拼音打字板：无中文输入法的设备上打拼音拼中文，全程本地运行。webpack 转译+垫片，兼容老浏览器。",
+  "scripts": {
+    "build": "webpack",
+    "dict": "python3 build.py"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.26.0",
+    "@babel/preset-env": "^7.26.0",
+    "babel-loader": "^9.2.1",
+    "core-js": "^3.39.0",
+    "css-loader": "^7.1.2",
+    "html-inline-css-webpack-plugin": "^1.11.2",
+    "html-inline-script-webpack-plugin": "^3.2.1",
+    "html-webpack-plugin": "^5.6.3",
+    "mini-css-extract-plugin": "^2.9.2",
+    "postcss": "^8.4.49",
+    "postcss-loader": "^8.1.1",
+    "postcss-preset-env": "^10.1.1",
+    "webpack": "^5.97.1",
+    "webpack-cli": "^5.1.4"
+  }
+}
