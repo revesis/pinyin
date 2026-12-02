@@ -1,0 +1,15 @@
+node_modules
+data
+src
+scripts
+.git
+*.py
+*.md
+dev.js
+webpack.config.js
+babel.config.js
+postcss.config.js
+package.json
+package-lock.json
+.browserslistrc
+deploy

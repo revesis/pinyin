@@ -53,6 +53,19 @@ The generated `src/dict.json` and `src/words.json` are committed, so a plain
 
 Deploy by serving `dist/index.html` from any static host, or just open the local file in a browser.
 
+### Docker
+
+A minimal nginx image serves the pre-built `dist/index.html` (no Node build at runtime):
+
+```bash
+docker build -t pinyin .
+docker run -d --name pinyin --restart unless-stopped -p 127.0.0.1:8780:80 pinyin
+```
+
+Put a reverse proxy / TLS in front. Example host nginx vhost (behind Cloudflare)
+is in `deploy/pinyin.revesis.org.conf` - copy it to `/etc/nginx/conf.d/pinyin.conf`,
+then `sudo nginx -t && sudo systemctl reload nginx`. Health check: `GET /healthz`.
+
 ## Compatibility notes
 
 The build output is statically verified: no leftover ES6 syntax, no `var(--x)`, core-js polyfills injected.
