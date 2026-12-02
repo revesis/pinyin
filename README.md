@@ -80,5 +80,13 @@ Still, test the copy flow once on a **real target device** - some old WebViews b
 ## Data sources
 
 - Character frequency: Jun Da, "Modern Chinese Character Frequency List".
-- Words and pinyin: CC-CEDICT (CC BY-SA, published by MDBG).
-- Word frequency for ranking: jieba corpus dictionary.
+- Words and pinyin: CC-CEDICT (CC BY-SA 4.0, published by MDBG).
+- Word frequency for ranking: jieba corpus dictionary (MIT).
+
+## License
+
+- **Code**: MIT (see `LICENSE`).
+- **Dictionary data** (`src/words.json`, and the copy embedded in `dist/index.html`):
+  derived from CC-CEDICT, so licensed under **CC BY-SA 4.0** - keep attribution
+  and share derivatives of the data alike. `src/dict.json` is based on Jun Da's
+  frequency list; cite the source. Details in `NOTICE`.
