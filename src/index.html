@@ -2,15 +2,63 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>拼音</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>在线拼音输入法 - 网页汉字打字板 | Online Pinyin Input</title>
+<meta name="description" content="纯本地运行的免费在线拼音输入法（Online Pinyin Input），无需安装中文输入法即可在网页打字并复制。支持连拼成词与词频排序，不上传任何输入内容，适用于智能电视、游戏机、车机及隐私密码输入。">
+<meta name="keywords" content="在线拼音输入法,网页拼音输入,拼音打字,中文输入法,免安装输入法,离线拼音,online pinyin input,type chinese online,pinyin typing pad,web chinese ime">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#F2F2F7">
+<link rel="canonical" href="https://pinyin.revesis.org/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="在线拼音输入法 · Pinyin Typing Pad">
+<meta property="og:title" content="在线拼音输入法 - 网页汉字打字板 | Online Pinyin Input">
+<meta property="og:description" content="纯本地运行的免费在线拼音输入法，无需安装中文输入法即可在网页打字并复制。支持连拼成词、不上传数据，适用于智能电视、游戏机、车机及隐私输入。">
+<meta property="og:url" content="https://pinyin.revesis.org/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://pinyin.revesis.org/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="在线拼音输入法 - Online Pinyin Typing Pad">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="在线拼音输入法 - 网页汉字打字板 | Online Pinyin Input">
+<meta name="twitter:description" content="纯本地运行的免费在线拼音输入法，无需安装中文输入法即可在网页打字并复制。支持连拼成词与隐私保护。">
+<meta name="twitter:image" content="https://pinyin.revesis.org/og-image.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "在线拼音输入法",
+  "alternateName": ["Pinyin Typing Pad", "Online Pinyin Input"],
+  "url": "https://pinyin.revesis.org/",
+  "description": "纯本地运行的免费在线拼音输入法（Online Pinyin Input），无需安装中文输入法即可在网页拼写汉字并复制，支持连拼成词与词频排序，不上传任何输入内容。",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "All",
+  "inLanguage": ["zh-CN", "en"],
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "featureList": [
+    "纯本地运行，不上传任何输入数据（Client-side privacy）",
+    "自动拼音切分与连拼成词（Phrase & multi-word prediction）",
+    "词频与字频排序（Frequency-ranked candidates）",
+    "无需安装中文输入法，兼容智能电视、游戏机、车机与旧设备"
+  ]
+}
+</script>
 </head>
 <body>
 <div class="toast" id="toast"></div>
 <div class="app">
   <header class="topbar">
     <div class="brand">
-      <span class="brand-title">拼音</span>
+      <h1 class="brand-title">拼音</h1>
       <span class="badge-lock" title="仅本地运行，不上传数据" aria-label="仅本地运行">
         <svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true">
           <path d="M5 6V4.5a3 3 0 0 1 6 0V6h1a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 12 14H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 6h1zm1.5 0h3V4.5a1.5 1.5 0 0 0-3 0V6z"/>
@@ -35,12 +83,12 @@
   </header>
 
   <div class="help-popover" id="helpPop" role="note">
-    <div class="help-text">输入拼音选字 · 空格选首项 · 1-9 快捷选字 · v 代替 ü · 连拼成词如 ruanjianceshi→软件测试 · 纯本地离线运行</div>
+    <div class="help-text">输入拼音选字 · 空格选首项 · 1-9 快捷选字 · v 代替 ü · 连拼成词如 ruanjianceshi→软件测试 · 纯本地运行不上传数据 / Client-side online Chinese Pinyin input for devices without a Chinese IME</div>
   </div>
 
   <main class="stage">
     <div class="editor-card">
-      <textarea class="outbox" id="out" placeholder="在此拼写汉字…" spellcheck="false" inputmode="none"></textarea>
+      <textarea class="outbox" id="out" placeholder="在此拼写汉字…" aria-label="汉字输入与输出框" spellcheck="false" inputmode="none"></textarea>
       <div class="editor-bar">
         <span class="char-count" id="charCount"></span>
         <div class="editor-actions">
@@ -140,5 +188,8 @@
     </div>
   </section>
 </div>
+<noscript>
+  <p style="padding:16px;text-align:center;font-family:sans-serif;">本在线拼音输入法（Online Pinyin Typing Pad）完全在本地浏览器运行，请启用 JavaScript 后使用。Please enable JavaScript to use this client-side Chinese Pinyin input tool.</p>
+</noscript>
 </body>
 </html>

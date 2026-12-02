@@ -1,6 +1,19 @@
 import './styles.css';
 import DICT from './dict.json';
-import WORDS from './words.json';
+
+var WORDS = {};
+var wordsLoaded = false;
+
+function loadWords() {
+  if (wordsLoaded) return;
+  wordsLoaded = true;
+  import(/* webpackChunkName: "words" */ './words.json').then(function (mod) {
+    WORDS = (mod && mod.default) ? mod.default : (mod || {});
+    if (buf) render();
+  }, function () {
+    wordsLoaded = false;
+  });
+}
 
 var MAXLEN = 6; // longest pinyin syllable length (e.g. zhuang)
 var buf = '';   // raw pinyin buffer (lowercase a-z and v)
@@ -434,3 +447,11 @@ function toast(m) {
 }
 
 render();
+
+if (document.readyState === 'complete') {
+  setTimeout(loadWords, 0);
+} else {
+  window.addEventListener('load', function () {
+    setTimeout(loadWords, 0);
+  });
+}

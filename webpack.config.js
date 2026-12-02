@@ -1,15 +1,31 @@
+const fs = require('fs');
 const path = require('path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
-const HtmlInlineScriptPlugin = require('html-inline-script-webpack-plugin');
-const HtmlInlineCssWebpackPlugin = require('html-inline-css-webpack-plugin').default;
+
+class CopyPublicPlugin {
+  constructor(srcDir, destDir) {
+    this.srcDir = srcDir;
+    this.destDir = destDir;
+  }
+
+  apply(compiler) {
+    compiler.hooks.afterEmit.tap('CopyPublicPlugin', () => {
+      if (fs.existsSync(this.srcDir)) {
+        fs.cpSync(this.srcDir, this.destDir, { recursive: true });
+      }
+    });
+  }
+}
 
 module.exports = {
   mode: 'production',
   entry: './src/index.js',
   output: {
     path: path.resolve(__dirname, 'dist'),
-    filename: 'bundle.js',
+    filename: 'assets/app.[contenthash:8].js',
+    chunkFilename: 'assets/[name].[contenthash:8].js',
+    publicPath: '/',
     clean: true,
   },
   module: {
@@ -40,9 +56,10 @@ module.exports = {
         minifyJS: false,
       },
     }),
-    new MiniCssExtractPlugin({ filename: 'styles.css' }),
-    // Inline JS and CSS into index.html -> output is a single self-contained file (works offline)
-    new HtmlInlineScriptPlugin(),
-    new HtmlInlineCssWebpackPlugin(),
+    new MiniCssExtractPlugin({ filename: 'assets/styles.[contenthash:8].css' }),
+    new CopyPublicPlugin(
+      path.resolve(__dirname, 'public'),
+      path.resolve(__dirname, 'dist')
+    ),
   ],
 };

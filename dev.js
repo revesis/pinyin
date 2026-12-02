@@ -6,7 +6,19 @@ const config = require('./webpack.config.js');
 
 const port = Number(process.env.PORT) || 3000;
 const host = process.env.HOST || '0.0.0.0';
-const distFile = path.join(__dirname, 'dist', 'index.html');
+const distDir = path.resolve(__dirname, 'dist');
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+};
 
 const compiler = webpack(config);
 const watching = compiler.watch({ ignored: /node_modules/ }, (err, stats) => {
@@ -19,28 +31,48 @@ const watching = compiler.watch({ ignored: /node_modules/ }, (err, stats) => {
     return;
   }
   const ms = stats ? stats.endTime - stats.startTime : 0;
-  console.log(`[dev] built dist/index.html in ${ms}ms`);
+  console.log(`[dev] built dist/ in ${ms}ms`);
 });
 
 const server = http.createServer((req, res) => {
-  const urlPath = (req.url || '/').split('?')[0];
-  if (urlPath !== '/' && urlPath !== '/index.html') {
-    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end('Not Found');
+  const rawPath = (req.url || '/').split('?')[0];
+  let decodedPath;
+  try {
+    decodedPath = decodeURIComponent(rawPath);
+  } catch (e) {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Bad Request');
     return;
   }
 
-  fs.readFile(distFile, (err, data) => {
-    if (err) {
-      res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('Building...');
+  const relPath = decodedPath === '/' ? 'index.html' : decodedPath.replace(/^\/+/, '');
+  const filePath = path.resolve(distDir, relPath);
+  if (filePath !== distDir && !filePath.startsWith(distDir + path.sep)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Forbidden');
+    return;
+  }
+
+  fs.stat(filePath, (statErr, stats) => {
+    if (statErr || !stats.isFile()) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Not Found');
       return;
     }
-    res.writeHead(200, {
-      'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'no-store',
+
+    fs.readFile(filePath, (readErr, data) => {
+      if (readErr) {
+        res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Building...');
+        return;
+      }
+      const ext = path.extname(filePath).toLowerCase();
+      res.writeHead(200, {
+        'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+        'Cache-Control': 'no-store',
+      });
+      res.end(data);
     });
-    res.end(data);
   });
 });
 

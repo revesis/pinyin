@@ -6,7 +6,7 @@ A web-based pinyin input method: **type pinyin, compose Chinese characters, then
 
 ## Features
 
-- Pure front-end, single file, no backend, no network calls
+- Pure front-end, no backend, no network calls for typing (phrase dictionary loads asynchronously in the background after first paint)
 - Automatic pinyin segmentation (greedy longest-match), supports chaining: `nihao` -> two characters
 - **Phrase / multi-word prediction**: type a whole run of pinyin and get the composed phrase as a one-tap candidate, e.g. `ruanjianceshi` -> 软件测试, `zhanghaomima` -> 账号密码. The engine greedily composes the full syllable run from the longest known words, and also offers word candidates for prefixes and single characters.
 - Candidates ranked by character frequency (single chars) and corpus word frequency (phrases)
@@ -26,16 +26,22 @@ data/
   char-freq.utf8.txt  char frequency list (UTF-8, committed)
   cedict.u8           CC-CEDICT: words + pinyin (fetched, gitignored)
   jieba.txt           jieba corpus dict: word frequency (fetched, gitignored)
+public/
+  robots.txt        search engine crawl rules
+  sitemap.xml       canonical XML sitemap
+  favicon.svg       SVG icon
+  apple-touch-icon.png  iOS home screen icon (180x180)
+  og-image.png      Open Graph / social preview card (1200x630)
+  site.webmanifest  web app manifest
 scripts/
   fetch-data.sh     downloads the large source corpora into data/
 build.py          builds src/dict.json from the char frequency list
 build_words.py    builds src/words.json from CC-CEDICT, ranked by jieba word frequency
-webpack.config.js build: transpile + polyfill + CSS lowering, output inlined into one file
+webpack.config.js build: transpile + polyfill + CSS lowering, split assets + async words chunk
 babel.config.js   @babel/preset-env + core-js3 (on-demand polyfills)
 postcss.config.js postcss-preset-env: inline CSS variables, add prefixes
 .browserslistrc   compatibility targets (IE11 / Android 4.4 / old Safari & Chrome ...)
-dist/
-  index.html      build output: self-contained single file, host it or open locally
+dist/             build output: index.html, hashed assets/ (incl. async words chunk), and public/ SEO files
 ```
 
 ## Development
@@ -51,7 +57,7 @@ npm run build        # build -> dist/index.html
 The generated `src/dict.json` and `src/words.json` are committed, so a plain
 `npm install && npm run build` works without fetching anything.
 
-Deploy by serving `dist/index.html` from any static host, or just open the local file in a browser.
+Deploy by serving `dist/` from any static host (note: `words` chunk loads over HTTP/HTTPS, so use a local dev server or static host rather than `file://`).
 
 ### Docker
 

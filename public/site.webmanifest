@@ -1,0 +1,22 @@
+{
+  "name": "在线拼音输入法 · Pinyin Typing Pad",
+  "short_name": "拼音",
+  "description": "纯本地运行的网页在线拼音输入法，无需安装中文输入法，支持连拼成词与离线隐私保护。Client-side online Chinese Pinyin input.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F2F2F7",
+  "theme_color": "#F2F2F7",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "type": "image/png",
+      "sizes": "180x180"
+    }
+  ]
+}
