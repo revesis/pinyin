@@ -36,7 +36,7 @@ function render() {
   var cands = key ? DICT[key] : '';
 
   if (!buf) {
-    pybufEl.innerHTML = '<span class="ph">在这里打拼音…</span>';
+    pybufEl.innerHTML = '<span class="ph">Type pinyin here...</span>';
   } else {
     var html = '';
     for (var idx = 0; idx < segs.length; idx++) {
@@ -126,13 +126,13 @@ document.getElementById('back').onclick = function () {
 document.getElementById('clear').onclick = function () { out.value = ''; buf = ''; render(); };
 document.getElementById('copy').onclick = function () {
   out.focus(); out.select();
-  var done = function () { toast('已复制 ✓'); };
+  var done = function () { toast('Copied'); };
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(out.value).then(done, function () {
-      try { document.execCommand('copy'); done(); } catch (e) { toast('请手动复制'); }
+      try { document.execCommand('copy'); done(); } catch (e) { toast('Please copy manually'); }
     });
   } else {
-    try { document.execCommand('copy'); done(); } catch (e) { toast('请手动复制'); }
+    try { document.execCommand('copy'); done(); } catch (e) { toast('Please copy manually'); }
   }
 };
 

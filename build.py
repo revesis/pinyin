@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""从字频表生成 IME 倒排字典：音节 -> 按词频排序的候选字。
-输入: data/char-freq.utf8.txt (Jun Da 现代汉语字频表, UTF-8, Tab 分隔, 含拼音)
-输出: src/dict.json  { "ni": "你呢尼…", ... }
-用法: python3 build.py   (或 npm run dict)
+"""Generate the IME reverse dictionary: syllable -> candidate chars ranked by frequency.
+
+Input:  data/char-freq.utf8.txt  (Jun Da modern Chinese character frequency list,
+                                   UTF-8, tab-separated, includes pinyin)
+Output: src/dict.json            e.g. { "ni": "...", ... }
+Usage:  python3 build.py   (or: npm run dict)
 """
 import re, json, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, 'data', 'char-freq.utf8.txt')
 OUT = os.path.join(HERE, 'src', 'dict.json')
-CAP = 60  # 每个音节最多保留多少候选字
+CAP = 60  # max candidate characters kept per syllable
 
 rows = []  # (char, freq, {base_syllables})
 with open(SRC, encoding='utf-8') as fh:
@@ -21,7 +23,7 @@ with open(SRC, encoding='utf-8') as fh:
         if len(p) < 5:
             continue
         ch = p[1].strip()
-        if len(ch) != 1 or not ('一' <= ch <= '鿿'):
+        if len(ch) != 1 or not (0x4e00 <= ord(ch) <= 0x9fff):
             continue
         try:
             freq = int(p[2])
@@ -29,15 +31,15 @@ with open(SRC, encoding='utf-8') as fh:
             continue
         bases = set()
         for py in p[4].split('/'):
-            py = re.sub(r'\d+$', '', py.strip().lower())  # 去声调数字
-            py = py.replace('u:', 'v')                     # ü -> v
+            py = re.sub(r'\d+$', '', py.strip().lower())  # drop tone number
+            py = py.replace('u:', 'v')                     # u-umlaut -> v
             py = re.sub(r'[^a-z]', '', py)
             if py:
                 bases.add(py)
         if bases:
             rows.append((ch, freq, bases))
 
-rows.sort(key=lambda r: -r[1])  # 高频在前
+rows.sort(key=lambda r: -r[1])  # most frequent first
 d = {}
 for ch, freq, bases in rows:
     for b in bases:

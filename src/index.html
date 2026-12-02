@@ -1,47 +1,47 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>拼音打字板 · 无输入法也能打中文</title>
+<title>Pinyin Typing Pad - Type Chinese without an IME</title>
 </head>
 <body>
 <div class="toast" id="toast"></div>
 <div class="wrap">
-  <h1>拼音打字板 ⌨️🀄</h1>
+  <h1>Pinyin Typing Pad</h1>
   <div class="sub">
-    设备没有中文输入法时，在这里打拼音拼出中文，再复制粘贴到账号 / 密码框。
-    <br><span class="lock">🔒 全程在本机运行，你输入的内容不会发送到任何服务器。</span>
+    When a device has no Chinese input method, type pinyin here to compose Chinese, then copy and paste it into username / password fields.
+    <br><span class="lock">[Private] Runs entirely on your device - nothing you type is sent to any server.</span>
   </div>
 
   <div class="card">
-    <label>拼出来的中文（点「复制」后去粘贴）</label>
-    <textarea class="outbox" id="out" placeholder="选字后会出现在这里…" spellcheck="false"></textarea>
+    <label>Composed text (press Copy, then paste)</label>
+    <textarea class="outbox" id="out" placeholder="Selected characters appear here..." spellcheck="false"></textarea>
     <div class="row">
-      <button class="ok" id="copy">📋 复制</button>
-      <button id="space">⎵ 空格</button>
-      <button id="back">⌫ 删一字</button>
-      <button class="ghost" id="clear">清空</button>
+      <button class="ok" id="copy">Copy</button>
+      <button id="space">Space</button>
+      <button id="back">Delete</button>
+      <button class="ghost" id="clear">Clear</button>
     </div>
   </div>
 
   <div class="card" style="font-size:12.5px; color:#9aa3b2; line-height:1.7;">
-    <span class="pill">打拼音 → 下方出字</span>
-    <span class="pill">数字 1-9 选字</span>
-    <span class="pill">空格选第一个</span>
-    <span class="pill">ü 用 v（如 lv=绿）</span>
-    <span class="pill">可连打，如 nihao</span>
+    <span class="pill">Type pinyin -&gt; candidates below</span>
+    <span class="pill">Press 1-9 to select</span>
+    <span class="pill">Space picks the first</span>
+    <span class="pill">Type v for the u-umlaut</span>
+    <span class="pill">Chain syllables, e.g. nihao</span>
   </div>
 </div>
 
 <div class="ime">
   <div class="imewrap">
     <div class="pyline">
-      <div class="pybuf" id="pybuf"><span class="ph">在这里打拼音…</span></div>
-      <button id="pyclr" class="ghost" style="padding:7px 10px;">清拼音</button>
+      <div class="pybuf" id="pybuf"><span class="ph">Type pinyin here...</span></div>
+      <button id="pyclr" class="ghost" style="padding:7px 10px;">Clear pinyin</button>
     </div>
     <div class="cands" id="cands"></div>
-    <div class="hint">点上面的中文框也能唤起手机键盘；电脑上直接按字母键即可打拼音</div>
+    <div class="hint">Tapping the text box above also opens the on-screen keyboard; on a computer just press letter keys to type pinyin.</div>
     <input id="hidden" style="position:absolute;opacity:0;height:0;width:0;border:0;padding:0;"
       autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="latin">
   </div>

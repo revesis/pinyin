@@ -2,7 +2,7 @@
   "name": "pinyin-typing-pad",
   "version": "1.0.0",
   "private": true,
-  "description": "网页版拼音打字板：无中文输入法的设备上打拼音拼中文，全程本地运行。webpack 转译+垫片，兼容老浏览器。",
+  "description": "Web pinyin typing pad: type Chinese on devices without a Chinese IME, fully client-side. webpack transpile + polyfills for old-browser support.",
   "scripts": {
     "build": "webpack",
     "dict": "python3 build.py"

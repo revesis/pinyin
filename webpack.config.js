@@ -41,7 +41,7 @@ module.exports = {
       },
     }),
     new MiniCssExtractPlugin({ filename: 'styles.css' }),
-    // 把 JS 和 CSS 内联进 index.html —— 产物是单个自包含文件，可离线使用
+    // Inline JS and CSS into index.html -> output is a single self-contained file (works offline)
     new HtmlInlineScriptPlugin(),
     new HtmlInlineCssWebpackPlugin(),
   ],
