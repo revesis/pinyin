@@ -1,5 +1,6 @@
 import './styles.css';
 import DICT from './dict.json';
+import WORDS from './words.json';
 
 var MAXLEN = 6; // longest pinyin syllable length (e.g. zhuang)
 var buf = '';   // raw pinyin buffer (lowercase a-z and v)
@@ -42,6 +43,72 @@ function segment(s) {
   return { segs: segs, rest: '' };
 }
 
+// top (most frequent) word for a concatenated-pinyin key, or '' if none
+function firstWord(key) {
+  var a = WORDS[key];
+  return (a && a.length) ? a[0] : '';
+}
+
+// Greedily compose the whole syllable sequence into one string:
+// at each step take the longest matching word (>=2 syllables), else the top
+// single char. Returns { text, words } or null. e.g. [ruan,jian,ce,shi] -> 软件测试
+function greedyCompose(segs) {
+  var text = '';
+  var i = 0;
+  var words = 0;
+  while (i < segs.length) {
+    var matched = '';
+    var mlen = 0;
+    for (var k = segs.length - i; k >= 1; k--) {
+      if (k >= 2) {
+        var w = firstWord(segs.slice(i, i + k).join(''));
+        if (w) { matched = w; mlen = k; break; }
+      } else {
+        var c = DICT[segs[i]];
+        if (c) { matched = c.charAt(0); mlen = 1; break; }
+      }
+    }
+    if (!matched) return null;
+    text += matched;
+    if (mlen >= 2) words++;
+    i += mlen;
+  }
+  return { text: text, words: words };
+}
+
+// Build the candidate list. Each entry is { t: text, n: syllables consumed }.
+// Order: whole-string phrase, then words for the longest prefixes, then single chars.
+function buildCandidates(segs, rest) {
+  var cands = [];
+  var seen = {};
+  function add(t, n) {
+    var kk = n + ':' + t;
+    if (seen[kk]) return;
+    seen[kk] = 1;
+    cands.push({ t: t, n: n });
+  }
+
+  if (segs.length >= 2) {
+    var comp = greedyCompose(segs);
+    if (comp && comp.words >= 1) add(comp.text, segs.length);
+  }
+
+  for (var k = segs.length; k >= 2; k--) {
+    var ws = WORDS[segs.slice(0, k).join('')];
+    if (ws) {
+      for (var wi = 0; wi < ws.length; wi++) add(ws[wi], k);
+    }
+  }
+
+  var fk = segs.length ? segs[0] : longestSyl(rest);
+  var chars = fk ? DICT[fk] : '';
+  if (chars) {
+    for (var ci = 0; ci < chars.length; ci++) add(chars.charAt(ci), 1);
+  }
+
+  return cands.slice(0, 60);
+}
+
 function updateCharCount() {
   var len = out.value.length;
   charCountEl.textContent = len ? String(len) : '';
@@ -58,10 +125,10 @@ function setExpanded(next) {
   }
 }
 
-function makeCandNode(ch, n) {
+function makeCandNode(cand, n) {
   var d = document.createElement('div');
-  d.className = 'cand' + (n === 0 ? ' cand-first' : '');
-  d.innerHTML = (n < 9 ? '<span class="n">' + (n + 1) + '</span>' : '') + '<span>' + ch + '</span>';
+  d.className = 'cand' + (n === 0 ? ' cand-first' : '') + (cand.n >= 2 ? ' cand-word' : '');
+  d.innerHTML = (n < 9 ? '<span class="n">' + (n + 1) + '</span>' : '') + '<span>' + cand.t + '</span>';
   d.onclick = function () { pick(n); };
   return d;
 }
@@ -71,7 +138,6 @@ function render() {
   var segs = r.segs;
   var rest = r.rest;
   var key = segs.length ? segs[0] : longestSyl(rest);
-  var cands = key ? DICT[key] : '';
 
   if (!buf) {
     imeDock.classList.remove('has-buf');
@@ -92,7 +158,7 @@ function render() {
 
   candsEl.innerHTML = '';
   candGridEl.innerHTML = '';
-  var list = cands ? cands.split('').slice(0, 40) : [];
+  var list = buildCandidates(segs, rest);
 
   for (var i = 0; i < list.length; i++) {
     candsEl.appendChild(makeCandNode(list[i], i));
@@ -144,18 +210,26 @@ function deleteOut() {
   updateCharCount();
 }
 
-function commitChar(ch) {
-  insertOut(ch);
+// Commit a candidate: insert its text and drop the syllables it consumed.
+function commitCand(cand) {
+  insertOut(cand.t);
   var segs = segment(buf).segs;
-  var removeLen = segs.length ? segs[0].length : (longestSyl(buf) || buf).length;
+  var removeLen = 0;
+  for (var j = 0; j < cand.n && j < segs.length; j++) {
+    removeLen += segs[j].length;
+  }
+  if (removeLen === 0) {
+    removeLen = (longestSyl(buf) || buf).length;
+  }
   buf = buf.slice(removeLen);
   render();
 }
 
 function pick(i) {
   var list = window._curList || [];
-  if (!list[i]) return;
-  commitChar(list[i]);
+  var c = list[i];
+  if (!c) return;
+  commitCand(c);
 }
 
 function handleKey(ch) {

@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "node dev.js",
     "build": "webpack",
-    "dict": "python3 build.py"
+    "fetch-data": "bash scripts/fetch-data.sh",
+    "dict": "python3 build.py",
+    "words": "python3 build_words.py"
   },
   "devDependencies": {
     "@babel/core": "^7.26.0",

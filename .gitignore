@@ -1,3 +1,7 @@
 node_modules/
 *.log
 .DS_Store
+
+# Large source corpora (fetched via scripts/fetch-data.sh; outputs are committed)
+data/cedict.u8
+data/jieba.txt
